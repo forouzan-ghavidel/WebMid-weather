@@ -7,6 +7,7 @@
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&amp;display=swap">
   <link rel="stylesheet" href="./style.css">
+  <script src="./script.js" defer></script>
 </head>
 <body>
   <!-- Reusable, decorative weather and interface symbols. -->
@@ -90,8 +91,8 @@
       <div class="search-area">
         <form id="city-search" role="search">
           <label class="sr-only" for="city-query">نام شهر</label>
-          <input id="city-query" disabled type="search" dir="auto" placeholder="نام شهر را وارد کنید..." autocomplete="off">
-          <button id="submit-search" disabled class="search-button" type="submit" aria-label="جست‌وجو">
+          <input id="city-query" type="search" dir="auto" placeholder="نام شهر را وارد کنید..." autocomplete="off">
+          <button id="submit-search" class="search-button" type="submit" aria-label="جست‌وجو">
             <svg aria-hidden="true"><use href="#search-icon"></use></svg>
           </button>
         </form>
