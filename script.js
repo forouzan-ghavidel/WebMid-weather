@@ -52,6 +52,7 @@ const submitButton = document.querySelector("#submit-search");
 const statusLine = document.querySelector("#search-status");
 const cacheStatus = document.querySelector("#cache-status");
 const resultsList = document.querySelector("#city-results");
+const unitButtons = document.querySelectorAll("[data-unit]");
 const weatherPanel = document.querySelector("#weather");
 const currentCard = document.querySelector("#current-card");
 const sceneImage = document.querySelector("#scene-image");
@@ -60,7 +61,7 @@ const dayTemplate = document.querySelector("#day-template");
 
 let busy = false;
 let displayedForecast = null;
-const unit = "C";
+let unit = readStorage("unit") === "F" ? "F" : "C";
 // Read a namespaced value, including when storage is disabled or corrupt.
 function readStorage(key) {
   try {
@@ -374,7 +375,7 @@ function recoverScene() {
 
 // Format temperatures from the original Celsius values on each render.
 function temperature(celsius) {
-  const value = Math.round(celsius);
+  const value = Math.round(unit === "F" ? celsius * 9 / 5 + 32 : celsius);
   return numbers.format(value || 0) + "°" + unit;
 }
 
@@ -434,5 +435,27 @@ function displayWeather(city, data) {
   weatherPanel.hidden = false;
 }
 
+// Keep the active unit exposed to both sighted and screen reader users.
+function updateUnitButtons() {
+  for (const button of unitButtons) {
+    button.setAttribute("aria-pressed", String(button.dataset.unit === unit));
+  }
+}
+
+// Change the displayed temperatures without fetching weather or replacing the scene.
+function changeUnit(event) {
+  const next = event.currentTarget.dataset.unit;
+  if (next === unit) return;
+  unit = next;
+  writeStorage("unit", unit);
+  updateUnitButtons();
+  if (displayedForecast) {
+    renderTemperatures();
+    renderForecast(displayedForecast.daily);
+  }
+}
+
 form.addEventListener("submit", searchCities);
 sceneImage.addEventListener("error", recoverScene);
+for (const button of unitButtons) button.addEventListener("click", changeUnit);
+updateUnitButtons();
