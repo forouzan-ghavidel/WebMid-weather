@@ -423,3 +423,12 @@ footer { padding-block: 17px 24px; color: var(--muted); font-size: .84rem; }
 
 /* Give the data-source link a visible affordance. */
 footer a { color: var(--accent); text-underline-offset: 3px; }
+
+/* Keep cache provenance with the weather it describes. */
+#cache-status { margin: 0 0 8px; color: var(--muted); font-size: .9rem; }
+
+/* Remove space when the data has just arrived live. */
+#cache-status:empty { margin: 0; }
+
+/* Highlight stale data with readable text in addition to its label. */
+#cache-status[data-kind="stale"] { color: #7d325f; font-weight: 700; }

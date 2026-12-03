@@ -2,6 +2,8 @@ const searchEndpoint = "https://geocoding-api.open-meteo.com/v1/search";
 const forecastEndpoint = "https://api.open-meteo.com/v1/forecast";
 const currentFields = ["temperature_2m", "apparent_temperature", "relative_humidity_2m", "wind_speed_10m", "weather_code", "is_day"];
 const dailyFields = ["weather_code", "temperature_2m_max", "temperature_2m_min", "precipitation_probability_max"];
+const storagePrefix = "my-city-weather:";
+const cacheLifetime = 30 * 60 * 1000;
 const numbers = new Intl.NumberFormat("fa-IR", { maximumFractionDigits: 0 });
 
 const weatherGroups = [
@@ -48,6 +50,7 @@ const form = document.querySelector("#city-search");
 const queryInput = document.querySelector("#city-query");
 const submitButton = document.querySelector("#submit-search");
 const statusLine = document.querySelector("#search-status");
+const cacheStatus = document.querySelector("#cache-status");
 const resultsList = document.querySelector("#city-results");
 const weatherPanel = document.querySelector("#weather");
 const currentCard = document.querySelector("#current-card");
@@ -58,6 +61,24 @@ const dayTemplate = document.querySelector("#day-template");
 let busy = false;
 let displayedForecast = null;
 const unit = "C";
+// Read a namespaced value, including when storage is disabled or corrupt.
+function readStorage(key) {
+  try {
+    return JSON.parse(localStorage.getItem(storagePrefix + key));
+  } catch {
+    return null;
+  }
+}
+
+// Let the app run even if a browser refuses to persist the value.
+function writeStorage(key, value) {
+  try {
+    localStorage.setItem(storagePrefix + key, JSON.stringify(value));
+  } catch {
+    // The current view and preferences remain available in memory.
+  }
+}
+
 // Accept only places with a name and usable geographic coordinates.
 function validCity(city) {
   return typeof city?.name === "string" && city.name.trim() !== "" &&
@@ -236,8 +257,38 @@ async function selectCity(city) {
   }
 }
 
-// Fetch and validate the selected city's forecast.
+// Ignore malformed or future-dated cache entries.
+function readCache(key) {
+  const saved = readStorage(key);
+  if (!Number.isFinite(saved?.savedAt) || saved.savedAt <= 0 ||
+      saved.savedAt > Date.now() || !validForecast(saved.data)) return null;
+  return saved;
+}
+
+// Keep cache provenance attached to the weather that is actually displayed.
+function describeCache(kind, age) {
+  cacheStatus.dataset.kind = kind;
+  if (!kind) {
+    cacheStatus.textContent = "";
+    return;
+  }
+  const minutes = numbers.format(Math.floor(age / 60000));
+  const prefix = kind === "stale" ? "داده‌ی قدیمی، " : "داده از حافظهٔ موقت، ";
+  cacheStatus.textContent = prefix + minutes + " دقیقه پیش دریافت شده است.";
+}
+
+// Prefer fresh cache data, then the live API, then this city's stale data.
 async function getWeather(city) {
+  const key = "forecast:" + coordinates(city);
+  const saved = readCache(key);
+  const age = saved ? Date.now() - saved.savedAt : Infinity;
+  if (age < cacheLifetime) {
+    displayWeather(city, saved.data);
+    describeCache("cached", age);
+    showStatus("");
+    return;
+  }
+
   showStatus("در حال دریافت وضعیت هوا…");
   let data;
   try {
@@ -252,10 +303,16 @@ async function getWeather(city) {
     if (!validForecast(data)) throw new Error("Incomplete forecast");
   } catch {
     showStatus("دریافت وضعیت هوا ممکن نشد. دوباره تلاش کنید.", "error");
+    if (saved) {
+      displayWeather(city, saved.data);
+      describeCache("stale", Date.now() - saved.savedAt);
+    }
     return;
   }
 
+  writeStorage(key, { savedAt: Date.now(), data });
   displayWeather(city, data);
+  describeCache("");
   showStatus("");
 }
 
