@@ -1,6 +1,6 @@
 /* Set the reference palette and a single Persian type family. */
 :root {
-  --canvas: #f0e9f1;
+  --canvas: #f5f4f3;
   --paper: #fcf8fa;
   --ink: #321e54;
   --muted: #62546f;
@@ -8,6 +8,7 @@
   --border: #dbccdf;
   --today: #ebdcf4;
   --white: #fffafc;
+  --card-radius: 10px;
   font-family: Vazirmatn, Tahoma, sans-serif;
   color: var(--ink);
   background: var(--canvas);
@@ -48,14 +49,15 @@ button:disabled { cursor: wait; opacity: .6; }
 }
 
 /* Place the search and unit controls on a pale band. */
-.site-header { background: #f8f2f5; border-block-end: 1px solid var(--border); }
+.site-header { background: #faf9f8; border-block-end: 1px solid var(--border); }
 
-/* Align the title, form, and temperature controls. */
+/* Keep the title, form, and unit toggle close in one centered row. */
 .header-layout {
   display: grid;
-  grid-template-columns: minmax(max-content, 1fr) minmax(0, 580px) minmax(max-content, 1fr);
+  grid-template-columns: max-content minmax(0, 660px) max-content;
+  justify-content: center;
   align-items: start;
-  column-gap: clamp(14px, 2.4vw, 36px);
+  column-gap: clamp(14px, 2vw, 26px);
   padding-block: 18px;
 }
 
@@ -66,7 +68,7 @@ h1 {
   padding-inline-start: 22px;
   font-size: clamp(1.3rem, 2vw, 1.8rem);
   font-weight: 800;
-  line-height: 50px;
+  line-height: 52px;
   white-space: nowrap;
 }
 
@@ -182,10 +184,10 @@ h1::before {
 .recent { display: flex; gap: 10px; align-items: flex-start; margin-block-start: 8px; }
 
 /* Style the recent-cities label as secondary text. */
-.recent > span { flex: none; margin-block-start: 7px; font-size: .85rem; color: var(--muted); }
+.recent > span { flex: none; padding-block-start: 8px; line-height: 20px; font-size: .85rem; color: var(--muted); }
 
 /* Wrap longer recent-city names without shifting the header columns. */
-.recent-cities { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
+.recent-cities { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
 
 /* Give recent cities and search results a shared text and border treatment. */
 .recent-cities button, .city-results button {
@@ -196,8 +198,19 @@ h1::before {
   overflow-wrap: anywhere;
 }
 
-/* Keep long recent labels within their available space. */
-.recent-cities button { max-width: 100%; min-height: 34px; border-radius: 7px; font-size: .84rem; }
+/* Align recent buttons while letting longer place names wrap. */
+.recent-cities button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 54px;
+  max-width: 100%;
+  min-height: 36px;
+  border-radius: 7px;
+  font-size: .84rem;
+  line-height: 1.4;
+  text-align: center;
+}
 
 /* Keep recent cities readable while their requests are locked. */
 .recent-cities button:disabled { color: #604b6f; background: #efe7f1; opacity: 1; }
@@ -236,12 +249,14 @@ h1::before {
 /* Make the complete result row selectable. */
 .city-results button { width: 100%; min-height: 44px; text-align: start; }
 
-/* Set the default daylight palette and resolve the selected city's day image. */
+/* Clip the outer weather card and set its default daylight artwork and palette. */
 .current-card {
   --hero-panel: #654789;
   --hero-light: #7959a2;
   --scene-background: #b99ecc;
   --scene-art: var(--scene-day, none);
+  border-radius: var(--card-radius);
+  overflow: hidden;
 }
 
 /* Assign the supplied day and night artwork for Tehran. */
@@ -368,11 +383,14 @@ h1::before {
   clip-path: polygon(41% 0, 100% 0, 100% 100%, 2% 100%);
 }
 
-/* Align the city and temperature inside the safe area of the panel. */
+/* Center the current readings vertically inside the safe area of the panel. */
 .conditions {
-  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(4px, 1vw, 12px);
   min-width: 0;
-  padding: 26px clamp(15px, 3vw, 46px) 25px 0;
+  padding: 18px clamp(15px, 3vw, 46px) 18px 0;
   color: var(--white);
 }
 
@@ -391,7 +409,7 @@ h1::before {
 .conditions h2 svg { flex: 0 0 auto; width: 24px; height: 24px; margin-block-start: 4px; }
 
 /* Use the weather icon and temperature as the main reading pair. */
-.temperature-line { display: flex; align-items: center; gap: 11px; margin-block-start: 13px; }
+.temperature-line { display: flex; align-items: center; gap: 11px; }
 
 /* Size the current icon to match the large reading. */
 .current-icon { width: clamp(60px, 8vw, 122px); height: auto; flex: none; }
@@ -479,6 +497,8 @@ h1::before {
   padding: 0;
   background: var(--paper);
   border: 1px solid var(--border);
+  border-radius: var(--card-radius);
+  overflow: hidden;
 }
 
 /* Align each forecast label, icon, rain probability and temperature pair. */
@@ -569,8 +589,6 @@ footer a { color: var(--accent); text-underline-offset: 3px; }
   .hero::before, .hero::after { width: 46%; }
   /* Reduce the main figures just before the mobile layout takes over. */
   .conditions { padding: 14px 16px 13px 0; }
-  /* Use closer spacing so the text does not force a taller crop. */
-  .temperature-line { margin-block-start: 5px; }
 }
 
 /* Stack the composition and forecast below the prescribed breakpoint. */
@@ -585,6 +603,8 @@ footer a { color: var(--accent); text-underline-offset: 3px; }
   .unit-toggle { grid-row: 1; grid-column: 2; }
   /* Use larger mobile targets for recurring location choices. */
   .recent-cities button { min-height: 44px; }
+  /* Align the recent-cities label with the first row of touch targets. */
+  .recent > span { padding-block-start: 12px; }
   /* Use the same card with separate temperature and panorama rows. */
   .hero { display: flex; flex-direction: column-reverse; min-height: 0; }
   /* Remove desktop clipping where the artwork spans the full card. */
