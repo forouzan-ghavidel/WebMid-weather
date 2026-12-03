@@ -119,7 +119,7 @@ function sameCity(first, second) {
 // Join the available place names without inventing missing metadata.
 function cityLabel(city, includeProvince) {
   const values = [city.name];
-  if (includeProvince && typeof city.admin1 === "string" && city.admin1 && city.admin1 !== city.name) {
+  if (includeProvince && typeof city.admin1 === "string" && city.admin1) {
     values.push(city.admin1);
   }
   if (typeof city.country === "string" && city.country) values.push(city.country);
@@ -196,21 +196,11 @@ function cityButton(city, label) {
   return button;
 }
 
-// Include coordinates only if two readable place labels are identical.
-function distinctLabel(city, cities) {
-  const label = cityLabel(city, true);
-  let matches = 0;
-  for (const other of cities) {
-    if (cityLabel(other, true) === label) matches += 1;
-  }
-  return matches > 1 ? label + " (" + coordinates(city) + ")" : label;
-}
-
 // Show all valid matches and let the visitor decide among them.
 function renderResults(cities) {
   for (const city of cities) {
     const item = document.createElement("li");
-    item.append(cityButton(city, distinctLabel(city, cities)));
+    item.append(cityButton(city, cityLabel(city, true)));
     resultsList.append(item);
   }
   resultsList.hidden = false;
@@ -222,7 +212,7 @@ function recentLabel(city) {
   for (const other of recents) {
     if (normalizedName(city.name) === normalizedName(other.name)) matches += 1;
   }
-  return matches === 1 ? city.name : distinctLabel(city, recents);
+  return matches === 1 ? city.name : cityLabel(city, true);
 }
 
 // Rebuild the recent buttons and preserve the focused identity when possible.
