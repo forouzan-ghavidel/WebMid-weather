@@ -424,6 +424,110 @@ footer { padding-block: 17px 24px; color: var(--muted); font-size: .84rem; }
 /* Give the data-source link a visible affordance. */
 footer a { color: var(--accent); text-underline-offset: 3px; }
 
+/* Let the desktop forecast dividers echo the main diagonal. */
+@media (min-width: 1000px) {
+  /* Make room for the shallow diagonal within each cell. */
+  .forecast-day { position: relative; }
+  /* Use one kind of separator between neighboring days. */
+  .forecast-day + .forecast-day { border-inline-start: 0; }
+  /* Slant a hairline while retaining a rectangular, easy-to-scan strip. */
+  .forecast-day + .forecast-day::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    width: 1px;
+    background: var(--border);
+    transform: skewX(-5deg);
+  }
+  /* Give today's colored cell a matching edge. */
+  .forecast-day:first-child {
+    background: linear-gradient(95deg, transparent 4.5%, var(--today) 4.7%);
+  }
+}
+
+/* Compact the header and give the hero more room on tablets. */
+@media (max-width: 850px) {
+  /* Reduce exterior margins without affecting the seven-column grid. */
+  .shell { width: calc(100% - 32px); }
+  /* Leave sufficient width for the form between title and units. */
+  .header-layout { grid-template-columns: max-content minmax(0, 1fr) max-content; gap: 15px; padding-block: 15px; }
+  /* Widen the panel so readings fit at intermediate widths. */
+  .hero { grid-template-columns: 37% minmax(0, 1fr); min-height: clamp(180px, 29vw, 246px); }
+  /* Cover the full width behind the wider panel. */
+  .scene { inset-inline-start: 23%; }
+  /* Keep the towers and low skyline visible in the shallower tablet crop. */
+  .scene img { object-position: 90% bottom; }
+  /* Keep the diagonal aligned with the wider panel. */
+  .hero::before, .hero::after { width: 46%; }
+  /* Reduce the main figures just before the mobile layout takes over. */
+  .conditions { padding: 14px 16px 13px 0; }
+  /* Use closer spacing so the text does not force a taller crop. */
+  .temperature-line { margin-block-start: 5px; }
+}
+
+/* Stack the composition and forecast below the prescribed breakpoint. */
+@media (max-width: 599.98px) {
+  /* Keep enough width for the search and the temperatures at 320px. */
+  .shell { width: calc(100% - 24px); }
+  /* Put site title and unit controls above the search and recents. */
+  .header-layout { grid-template-columns: minmax(0, 1fr) max-content; gap: 10px; align-items: center; }
+  /* Let the form take the full second row. */
+  .search-area { grid-row: 2; grid-column: 1 / -1; }
+  /* Keep the unit selector adjacent to the title. */
+  .units { grid-row: 1; grid-column: 2; }
+  /* Use larger mobile targets for recurring location choices. */
+  .recent-cities button { min-height: 44px; }
+  /* Use the same card with separate temperature and panorama rows. */
+  .hero { display: flex; flex-direction: column-reverse; min-height: 0; }
+  /* Remove desktop clipping where the artwork spans the full card. */
+  .hero::before, .hero::after { display: none; }
+  /* Give the full-width panorama a stable aspect ratio. */
+  .scene { position: relative; inset: auto; z-index: auto; aspect-ratio: 2.85; }
+  /* Center the full-width panorama on phones. */
+  .scene img { object-position: center bottom; }
+  /* Lay out the reading next to the city details within the panel. */
+  .conditions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) max-content;
+    align-items: center;
+    gap: 3px 8px;
+    background: var(--hero-panel);
+    padding: 12px;
+  }
+  /* Keep the date next to the city rather than below the reading. */
+  #current-date { grid-column: 1; margin: 0; font-size: .78rem; }
+  /* Put the temperature on the left across the city and date rows. */
+  .temperature-line { grid-column: 2; grid-row: 1 / 3; margin: 0; gap: 4px; }
+  /* Fit the mobile icon beside three-digit readings. */
+  .current-icon { width: 46px; }
+  /* Keep the temperature legible in the mobile reading area. */
+  #current-temperature { font-size: clamp(1.95rem, 7vw, 2.7rem); }
+  /* Keep the condition within the panel and aligned with the reading. */
+  #condition { grid-column: 1 / -1; font-size: .92rem; }
+  /* Reduce the facts-band padding on small screens. */
+  .facts { padding: 11px 1%; }
+  /* Keep each facts label and symbol within its column. */
+  .facts > div { column-gap: 3px; padding-inline: 3px; }
+  /* Switch to simple vertical dividers in the narrow band. */
+  .facts > div + div::before { transform: none; }
+  /* Keep all seven cards in document order on phones. */
+  .forecast-days { grid-template-columns: minmax(0, 1fr); }
+  /* Show each day as a compact row. */
+  .forecast-day {
+    grid-template-columns: minmax(65px, 1fr) 40px minmax(40px, .65fr) minmax(81px, 1fr);
+    gap: 5px;
+    padding: 4px 8px;
+    min-height: 48px;
+  }
+  /* Separate the stacked cards with full-width rules. */
+  .forecast-day + .forecast-day { border-inline-start: 0; border-block-start: 1px solid var(--border); }
+  /* Maintain weekday readability across the full mobile range. */
+  .forecast-day h3 { font-size: .86rem; }
+  /* Keep mobile highs and lows comfortable to read. */
+  .day-temperatures { font-size: .84rem; }
+}
+
 /* Keep cache provenance with the weather it describes. */
 #cache-status { margin: 0 0 8px; color: var(--muted); font-size: .9rem; }
 
