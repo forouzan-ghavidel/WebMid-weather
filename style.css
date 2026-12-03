@@ -234,7 +234,7 @@ h1::before {
 #search-status:empty { margin: 0; }
 
 /* Make errors and stale data stand out without a badge. */
-#search-status[data-kind="error"], #search-status[data-kind="stale"] { color: #7d325f; font-weight: 700; }
+#search-status[data-kind="error"] { color: #7d325f; font-weight: 700; }
 
 /* Present city disambiguation as a compact native list. */
 .city-results {

@@ -101,8 +101,7 @@ function cityDetails(result) {
     longitude: result.longitude,
     country: typeof result.country === "string" ? result.country : "",
     country_code: typeof result.country_code === "string" ? result.country_code : "",
-    admin1: typeof result.admin1 === "string" ? result.admin1 : "",
-    timezone: typeof result.timezone === "string" ? result.timezone : ""
+    admin1: typeof result.admin1 === "string" ? result.admin1 : ""
   };
 }
 
@@ -443,10 +442,8 @@ function displayWeather(city, data) {
   document.querySelector("#location").textContent = cityLabel(city, false);
   document.querySelector("#current-icon").setAttribute("href", "#" + (current.is_day === 0 && info.nightIcon || info.icon));
   document.querySelector("#condition").textContent = info.label;
-  const humidityUnit = data.current_units?.relative_humidity_2m === "%" ? data.current_units.relative_humidity_2m : "%";
-  const windUnit = data.current_units?.wind_speed_10m === "km/h" ? data.current_units.wind_speed_10m : "km/h";
-  document.querySelector("#humidity").textContent = numbers.format(current.relative_humidity_2m) + humidityUnit;
-  document.querySelector("#wind-speed").textContent = numbers.format(current.wind_speed_10m) + " " + windUnit;
+  document.querySelector("#humidity").textContent = numbers.format(current.relative_humidity_2m) + "%";
+  document.querySelector("#wind-speed").textContent = numbers.format(current.wind_speed_10m) + " km/h";
   renderScene(city, current, info);
   renderTemperatures();
   renderForecast(data.daily);
