@@ -120,21 +120,25 @@ h1::before {
 /* Change the background to acknowledge hover. */
 .search-button:hover:not(:disabled) { background: #532b79; }
 
-/* Place the two unit buttons together without rounding. */
-.units { display: flex; justify-self: end; border: 1px solid var(--border); }
-
-/* Size each temperature unit as a separate touch target. */
-.units button {
-  min-width: 46px;
-  min-height: 44px;
-  border: 0;
+/* Keep both unit labels inside one button with a single focus stop. */
+.unit-toggle {
+  display: flex;
+  align-items: center;
+  justify-self: end;
+  min-height: 46px;
+  padding: 0;
+  border: 1px solid var(--border);
   color: var(--accent);
-  background: transparent;
+  background: var(--paper);
   font-weight: 700;
 }
 
-/* Mark the active unit with a high-contrast fill. */
-.units button[aria-pressed="true"] { color: white; background: #5b3984; }
+/* Give the two labels equal space within the toggle. */
+.unit-toggle span { display: grid; min-width: 39px; min-height: 44px; place-items: center; }
+
+/* Highlight the active unit with a high-contrast fill. */
+.unit-toggle[aria-pressed="false"] .unit-celsius,
+.unit-toggle[aria-pressed="true"] .unit-fahrenheit { color: white; background: #5b3984; }
 
 /* Keep recent cities immediately below the form. */
 .recent { display: flex; gap: 8px; align-items: baseline; margin-block-start: 7px; }
@@ -537,7 +541,7 @@ footer a { color: var(--accent); text-underline-offset: 3px; }
   /* Let the form take the full second row. */
   .search-area { grid-row: 2; grid-column: 1 / -1; }
   /* Keep the unit selector adjacent to the title. */
-  .units { grid-row: 1; grid-column: 2; }
+  .unit-toggle { grid-row: 1; grid-column: 2; }
   /* Use larger mobile targets for recurring location choices. */
   .recent-cities button { min-height: 44px; }
   /* Use the same card with separate temperature and panorama rows. */

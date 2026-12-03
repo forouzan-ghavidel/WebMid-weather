@@ -45,7 +45,7 @@ const cacheStatus = document.querySelector("#cache-status");
 const resultsList = document.querySelector("#city-results");
 const recentArea = document.querySelector("#recent");
 const recentList = document.querySelector("#recent-cities");
-const unitButtons = document.querySelectorAll("[data-unit]");
+const unitToggle = document.querySelector("#unit-toggle");
 const weatherPanel = document.querySelector("#weather");
 const currentCard = document.querySelector("#current-card");
 const daysList = document.querySelector("#forecast-days");
@@ -454,20 +454,16 @@ function displayWeather(city, data) {
   rememberCity(city);
 }
 
-// Keep the active unit exposed to both sighted and screen reader users.
-function updateUnitButtons() {
-  for (const button of unitButtons) {
-    button.setAttribute("aria-pressed", String(button.dataset.unit === unit));
-  }
+// Use the pressed state to indicate that Fahrenheit is active.
+function updateUnitToggle() {
+  unitToggle.setAttribute("aria-pressed", String(unit === "F"));
 }
 
-// Change the displayed temperatures without fetching weather or replacing the scene.
-function changeUnit(event) {
-  const next = event.currentTarget.dataset.unit;
-  if (next === unit) return;
-  unit = next;
+// Switch units without fetching weather or replacing the scene.
+function changeUnit() {
+  unit = unit === "C" ? "F" : "C";
   writeStorage("unit", unit);
-  updateUnitButtons();
+  updateUnitToggle();
   if (displayedForecast) {
     renderTemperatures();
     renderForecast(displayedForecast.daily);
@@ -475,6 +471,6 @@ function changeUnit(event) {
 }
 
 form.addEventListener("submit", searchCities);
-for (const button of unitButtons) button.addEventListener("click", changeUnit);
-updateUnitButtons();
+unitToggle.addEventListener("click", changeUnit);
+updateUnitToggle();
 renderRecents();
