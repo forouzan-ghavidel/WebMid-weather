@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>هوای شهر من</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&amp;display=swap">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <!-- Reusable, decorative weather and interface symbols. -->
+  <svg class="symbol-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <symbol id="sun" viewBox="0 0 64 64">
+        <circle cx="32" cy="32" r="13" fill="#ffcc47"/>
+        <path d="M32 6v7m0 38v7M6 32h7m38 0h7M14 14l5 5m26 26 5 5m0-36-5 5M19 45l-5 5" stroke="#f8b927" stroke-width="3" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="moon" viewBox="0 0 64 64">
+        <path d="M48 44A23 23 0 0 1 24 11a23 23 0 1 0 32 29 24 24 0 0 1-8 4Z" fill="#eee3ff"/>
+        <path d="M44 9v12m-6-6h12m4 8v8m-4-4h8" stroke="#ffcc47" stroke-width="2" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="cloud" viewBox="0 0 64 64">
+        <path d="M13 46a9 9 0 0 1 0-18h2a15 15 0 0 1 28-2 10 10 0 1 1 4 20Z" fill="#aebfe8"/>
+      </symbol>
+      <symbol id="partly" viewBox="0 0 64 64">
+        <use href="#sun" x="21" y="0" width="43" height="43"/>
+        <use href="#cloud" x="0" y="13" width="57" height="57"/>
+      </symbol>
+      <symbol id="partly-night" viewBox="0 0 64 64">
+        <use href="#moon" x="22" y="1" width="40" height="40"/>
+        <use href="#cloud" x="0" y="13" width="57" height="57"/>
+      </symbol>
+      <symbol id="fog" viewBox="0 0 64 64">
+        <use href="#cloud" x="0" y="-7"/>
+        <path d="M9 42h46M16 49h32M22 56h20" stroke="#7975a1" stroke-width="3" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="drizzle" viewBox="0 0 64 64">
+        <use href="#cloud" x="0" y="-7"/>
+        <path d="m23 46-2 3m11-3-2 3m11-3-2 3" stroke="#327db5" stroke-width="3" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="rain" viewBox="0 0 64 64">
+        <use href="#cloud" x="0" y="-7"/>
+        <path d="m23 44-4 8m14-8-4 8m14-8-4 8" stroke="#2796d7" stroke-width="4" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="showers" viewBox="0 0 64 64">
+        <use href="#rain"/>
+        <path d="m24 55-2 4m13-4-2 4" stroke="#2796d7" stroke-width="3" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="snow" viewBox="0 0 64 64">
+        <use href="#cloud" x="0" y="-7"/>
+        <path d="M24 43v11m-5-8 10 5m0-5-10 5m21-8v11m-5-8 10 5m0-5-10 5" stroke="#5880b3" stroke-width="2" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="snow-showers" viewBox="0 0 64 64">
+        <use href="#snow"/>
+        <circle cx="32" cy="55" r="2" fill="#5880b3"/>
+      </symbol>
+      <symbol id="storm" viewBox="0 0 64 64">
+        <use href="#cloud" x="0" y="-7"/>
+        <path d="m34 34-12 15h9l-3 13 14-17h-9l4-11Z" fill="#e7a719"/>
+      </symbol>
+      <symbol id="unknown" viewBox="0 0 64 64">
+        <circle cx="32" cy="32" r="23" fill="none" stroke="#976cb0" stroke-width="3"/>
+        <path d="M24 25a8 8 0 1 1 12 7c-4 2-4 4-4 6m0 7h.01" fill="none" stroke="#976cb0" stroke-width="4" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="drop" viewBox="0 0 24 24">
+        <path d="M12 2C9 7 5 11 5 15a7 7 0 0 0 14 0c0-4-4-8-7-13Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+      </symbol>
+      <symbol id="thermometer" viewBox="0 0 24 24">
+        <path d="M9 13.8V5a3 3 0 0 1 6 0v8.8a5 5 0 1 1-6 0Z" fill="none" stroke="currentColor" stroke-width="1.7"/>
+        <path d="M12 9v8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+        <circle cx="12" cy="18" r="2" fill="currentColor"/>
+      </symbol>
+      <symbol id="wind" viewBox="0 0 24 24">
+        <path d="M2 8h9a2.5 2.5 0 1 0-2.5-2.5M2 12h16a3 3 0 1 0-3-3M5 16h8a2.5 2.5 0 1 1-2.5 2.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="pin" viewBox="0 0 24 24">
+        <path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7Zm0 10a3 3 0 1 1 0-6 3 3 0 0 1 0 6Z" fill="currentColor"/>
+      </symbol>
+      <symbol id="search-icon" viewBox="0 0 24 24">
+        <circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/>
+        <path d="m16 16 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <header class="site-header">
+    <div class="shell header-layout">
+      <h1>هوای شهر من</h1>
+      <div class="search-area">
+        <form id="city-search" role="search">
+          <label class="sr-only" for="city-query">نام شهر</label>
+          <input id="city-query" disabled type="search" dir="auto" placeholder="نام شهر را وارد کنید..." autocomplete="off">
+          <button id="submit-search" disabled class="search-button" type="submit" aria-label="جست‌وجو">
+            <svg aria-hidden="true"><use href="#search-icon"></use></svg>
+          </button>
+        </form>
+      </div>
+      <div class="units" role="group" aria-label="یکای دما" dir="ltr">
+        <button type="button" disabled data-unit="F" aria-label="فارنهایت" aria-pressed="false">°F</button>
+        <button type="button" disabled data-unit="C" aria-label="سلسیوس" aria-pressed="true">°C</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <!-- Messages and disambiguation stay next to the search. -->
+    <div class="search-feedback">
+      <p id="search-status" role="status">نام شهر را برای دیدن وضعیت هوا جست‌وجو کنید.</p>
+      <ul id="city-results" class="city-results" aria-label="نتایج جست‌وجو" hidden></ul>
+    </div>
+
+    <div id="weather" hidden>
+      <article id="current-card" class="current-card">
+        <div class="hero">
+          <div class="scene"><img id="scene-image" src="./assets/weather/generic/day.webp" loading="lazy" alt="" hidden></div>
+          <div class="conditions">
+            <h2><svg aria-hidden="true"><use href="#pin"></use></svg> <bdi id="location"></bdi></h2>
+            <time id="current-date"></time>
+            <div class="temperature-line">
+              <svg class="current-icon" viewBox="0 0 64 64" aria-hidden="true"><use id="current-icon"></use></svg>
+              <bdi id="current-temperature" dir="ltr"><span id="reading-value"></span><span class="reading-unit"></span></bdi>
+            </div>
+            <p id="condition"></p>
+          </div>
+        </div>
+        <dl class="facts">
+          <div>
+            <svg aria-hidden="true"><use href="#thermometer"></use></svg>
+            <dt>دمای محسوس</dt><dd><bdi id="apparent" dir="ltr"></bdi></dd>
+          </div>
+          <div>
+            <svg aria-hidden="true"><use href="#drop"></use></svg>
+            <dt>رطوبت</dt><dd><bdi id="humidity" dir="ltr"></bdi></dd>
+          </div>
+          <div>
+            <svg aria-hidden="true"><use href="#wind"></use></svg>
+            <dt>سرعت باد</dt><dd><bdi id="wind-speed" dir="ltr"></bdi></dd>
+          </div>
+        </dl>
+      </article>
+      <section class="forecast" aria-labelledby="forecast-heading">
+        <h2 id="forecast-heading">پیش‌بینی هفت روز</h2>
+        <ol id="forecast-days" class="forecast-days"></ol>
+      </section>
+      <template id="day-template">
+        <li class="forecast-day">
+          <h3></h3>
+          <svg class="day-icon" viewBox="0 0 64 64" role="img"><use></use></svg>
+          <div class="rain-chance">
+            <svg aria-hidden="true"><use href="#drop"></use></svg>
+            <span class="sr-only">احتمال بارش</span><bdi dir="ltr"></bdi>
+          </div>
+          <div class="day-temperatures" dir="ltr">
+            <span class="sr-only">بیشینه</span><bdi class="high"></bdi>
+            <span aria-hidden="true">/</span>
+            <span class="sr-only">کمینه</span><bdi class="low"></bdi>
+          </div>
+        </li>
+      </template>
+    </div>
+    <footer>منبع داده: <a href="https://open-meteo.com/">Open-Meteo</a></footer>
+  </main>
+</body>
+</html>

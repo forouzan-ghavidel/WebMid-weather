@@ -1,0 +1,425 @@
+/* Set the reference palette and a single Persian type family. */
+:root {
+  --canvas: #f0e9f1;
+  --paper: #fcf8fa;
+  --ink: #321e54;
+  --muted: #62546f;
+  --accent: #6b4594;
+  --border: #dbccdf;
+  --today: #ebdcf4;
+  --white: #fffafc;
+  font-family: Vazirmatn, Tahoma, sans-serif;
+  color: var(--ink);
+  background: var(--canvas);
+}
+
+/* Include borders in the declared dimensions. */
+*, *::before, *::after { box-sizing: border-box; }
+
+/* Keep temporarily unavailable content out of the layout. */
+[hidden] { display: none !important; }
+
+/* Remove the default viewport margin. */
+body { margin: 0; }
+
+/* Keep controls consistent with the document type. */
+button, input { font: inherit; }
+
+/* Indicate controls that accept pointer input. */
+button { cursor: pointer; }
+
+/* Show when a request temporarily disables an action. */
+button:disabled { cursor: wait; opacity: .6; }
+
+/* Keep the keyboard indicator visible on all interactive elements. */
+:focus-visible { outline: 2px solid #63388c; outline-offset: 3px; }
+
+/* Bound both header and weather content on wide screens. */
+.shell { width: min(100% - 72px, 1440px); margin-inline: auto; }
+
+/* Visually hide the label while keeping its accessible name. */
+.sr-only, .symbol-library {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Place the search and unit controls on a pale band. */
+.site-header { background: #f8f2f5; border-block-end: 1px solid var(--border); }
+
+/* Align the title, form, and temperature controls. */
+.header-layout {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 510px) 1fr;
+  align-items: start;
+  gap: 30px;
+  padding-block: 17px;
+}
+
+/* Echo the angled divider at the reference title. */
+h1 {
+  position: relative;
+  margin: 0;
+  padding-inline-start: 22px;
+  font-size: clamp(1.3rem, 2vw, 1.8rem);
+  font-weight: 800;
+  line-height: 46px;
+  white-space: nowrap;
+}
+
+/* Draw the title accent independently of the text. */
+h1::before {
+  content: "";
+  position: absolute;
+  inset-block: 6px;
+  inset-inline-start: 5px;
+  width: 5px;
+  background: #b883c4;
+  transform: skewX(-22deg);
+}
+
+/* Keep recents aligned with the form. */
+.search-area { min-width: 0; }
+
+/* Give the field and the submit control one shared outline. */
+#city-search { display: flex; border: 1px solid #ab88bb; background: var(--paper); }
+
+/* Allow the query input to shrink and respect its typed direction. */
+#city-query {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  padding-inline: 14px;
+  border: 0;
+  color: var(--ink);
+  background: transparent;
+}
+
+/* Keep the Persian placeholder right aligned before the visitor types. */
+#city-query:placeholder-shown { direction: rtl; }
+
+/* Keep the placeholder legible against the field. */
+#city-query::placeholder { color: #765e84; }
+
+/* Give the search action a solid, easily recognized target. */
+.search-button {
+  display: grid;
+  place-items: center;
+  flex: 0 0 62px;
+  border: 0;
+  color: white;
+  background: var(--accent);
+}
+
+/* Size the magnifying glass consistently. */
+.search-button svg { width: 23px; height: 23px; }
+
+/* Change the background to acknowledge hover. */
+.search-button:hover:not(:disabled) { background: #532b79; }
+
+/* Place the two unit buttons together without rounding. */
+.units { display: flex; justify-self: end; border: 1px solid var(--border); }
+
+/* Size each temperature unit as a separate touch target. */
+.units button {
+  min-width: 46px;
+  min-height: 44px;
+  border: 0;
+  color: var(--accent);
+  background: transparent;
+  font-weight: 700;
+}
+
+/* Mark the active unit with a high-contrast fill. */
+.units button[aria-pressed="true"] { color: white; background: #5b3984; }
+
+/* Keep recent cities immediately below the form. */
+.recent { display: flex; gap: 8px; align-items: baseline; margin-block-start: 7px; }
+
+/* Style the recent-cities label as secondary text. */
+.recent > span { flex: none; font-size: .85rem; color: var(--muted); }
+
+/* Wrap longer recent-city names without shifting the header columns. */
+.recent-cities { display: flex; flex-wrap: wrap; gap: 5px; min-width: 0; }
+
+/* Share square geometry between recent cities and search results. */
+.recent-cities button, .city-results button {
+  border: 1px solid var(--border);
+  color: var(--ink);
+  background: var(--paper);
+  padding: 5px 10px;
+  overflow-wrap: anywhere;
+}
+
+/* Keep long recent labels within their available space. */
+.recent-cities button { max-width: 100%; min-height: 34px; font-size: .84rem; }
+
+/* Indicate the currently displayed recent city. */
+.recent-cities button[aria-current="true"] { border-color: #9c74b6; background: var(--today); }
+
+/* Provide pointer feedback for selectable locations. */
+.recent-cities button:hover:not(:disabled), .city-results button:hover:not(:disabled) {
+  border-color: #8e61a8;
+  background: var(--today);
+}
+
+/* Leave space above the card and keep feedback near its form. */
+.search-feedback { padding-block-start: 12px; }
+
+/* Group status text with the search results. */
+#search-status { margin: 0 0 12px; color: var(--muted); }
+
+/* Remove blank space once the announcement has cleared. */
+#search-status:empty { margin: 0; }
+
+/* Make errors and stale data stand out without a badge. */
+#search-status[data-kind="error"], #search-status[data-kind="stale"] { color: #7d325f; font-weight: 700; }
+
+/* Present city disambiguation as a compact native list. */
+.city-results {
+  display: grid;
+  gap: 5px;
+  max-width: 660px;
+  list-style: none;
+  padding: 0;
+  margin: 0 0 14px;
+}
+
+/* Make the complete result row selectable. */
+.city-results button { width: 100%; min-height: 44px; text-align: start; }
+
+/* Set default day colors and the skyline fallback. */
+.current-card { --hero-panel: #654789; --hero-light: #7959a2; --scene-background: #b99ecc; }
+
+/* Switch the card colors using the forecast's night flag. */
+.current-card.night { --hero-panel: #34284f; --hero-light: #4a3c6b; --scene-background: #55547f; }
+
+/* Use a neutral treatment when the day flag is unrecognized. */
+.current-card.unknown-light { --hero-panel: #53446c; --hero-light: #655579; --scene-background: #a6a0be; }
+
+/* Establish the shared skyline and weather-panel height. */
+.hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: 31% minmax(0, 1fr);
+  min-height: clamp(300px, 26vw, 370px);
+  isolation: isolate;
+}
+
+/* Let the panorama extend behind the diagonal edge. */
+.scene {
+  position: absolute;
+  z-index: -2;
+  inset-block: 0;
+  inset-inline: 21% 0;
+  overflow: hidden;
+  background: var(--scene-background);
+}
+
+/* Preserve the illustration proportions and anchor the skyline. */
+.scene img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 85% bottom; }
+
+/* Shade daytime artwork only when it substitutes for a night scene. */
+.scene img.night-filter { filter: brightness(.64) saturate(.78) hue-rotate(12deg); }
+
+/* Cool the image gently for snow when no snow scene exists. */
+.current-card.snow-weather .scene::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(175deg, #f8f3fd52, #c0d0e421 70%);
+  pointer-events: none;
+}
+
+/* Separate the diagonal panel from the panorama with a light edge. */
+.hero::before, .hero::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: 37%;
+  pointer-events: none;
+}
+
+/* Put a narrow paper-colored accent along the panel edge. */
+.hero::before {
+  z-index: -1;
+  background: var(--paper);
+  clip-path: polygon(39% 0, 100% 0, 100% 100%, 0 100%);
+}
+
+/* Keep the weather panel above its diagonal border and below the copy. */
+.hero::after {
+  z-index: -1;
+  background: linear-gradient(150deg, var(--hero-light), var(--hero-panel) 75%);
+  clip-path: polygon(41% 0, 100% 0, 100% 100%, 2% 100%);
+}
+
+/* Align the city, date, and temperature inside the safe area of the panel. */
+.conditions {
+  align-self: stretch;
+  min-width: 0;
+  padding: 26px clamp(15px, 3vw, 46px) 25px 0;
+  color: var(--white);
+}
+
+/* Allow long city and country names to wrap under the pin. */
+.conditions h2 {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin: 0;
+  font-size: clamp(1.05rem, 2vw, 1.75rem);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+/* Align the location pin with the first line of the city name. */
+.conditions h2 svg { flex: 0 0 auto; width: 24px; height: 24px; margin-block-start: 4px; }
+
+/* Place the city's local date below its name. */
+#current-date { display: block; margin-block-start: 8px; color: #f1e8f4; font-size: .95rem; }
+
+/* Use the weather icon and temperature as the main reading pair. */
+.temperature-line { display: flex; align-items: center; gap: 11px; margin-block-start: 13px; }
+
+/* Size the current icon to match the large reading. */
+.current-icon { width: clamp(60px, 8vw, 122px); height: auto; flex: none; }
+
+/* Give the current temperature the strongest emphasis. */
+#current-temperature {
+  font-size: clamp(2.45rem, 6vw, 5.7rem);
+  font-weight: 700;
+  letter-spacing: -.035em;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+/* Keep the unit legible without giving it the weight of the temperature. */
+#current-temperature .reading-unit { font-size: .55em; letter-spacing: 0; vertical-align: 16%; }
+
+/* Position the condition immediately below the icon and temperature. */
+#condition { margin: 0; font-size: clamp(1rem, 1.8vw, 1.55rem); }
+
+/* Unite the weather facts into one light band. */
+.facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 20px 5%;
+  margin: 0;
+  background: var(--paper);
+  border-block-end: 1px solid var(--border);
+}
+
+/* Place each symbol beside its fact label and value. */
+.facts > div {
+  display: grid;
+  grid-template-columns: auto minmax(0, max-content);
+  align-items: center;
+  justify-content: center;
+  column-gap: clamp(6px, 2vw, 25px);
+  padding-inline: 6px;
+}
+
+/* Separate adjacent facts with a fine diagonal. */
+.facts > div + div { position: relative; }
+
+/* Draw the dividers without tilting the figures. */
+.facts > div + div::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: 1px;
+  background: #c9aed2;
+  transform: skewX(-20deg);
+}
+
+/* Span both rows with the lavender line symbol. */
+.facts svg { grid-row: span 2; width: clamp(23px, 4vw, 44px); aspect-ratio: 1; color: #9360a9; }
+
+/* Style the statistic labels. */
+.facts dt { font-weight: 600; font-size: clamp(.76rem, 1.5vw, .98rem); }
+
+/* Put each measurement on the next line. */
+.facts dd { margin: 0; font-size: clamp(.82rem, 2vw, 1.4rem); font-weight: 800; white-space: nowrap; }
+
+/* Keep the heading attached to the forecast strip. */
+.forecast { margin-block-start: 10px; }
+
+/* Back the right-aligned forecast heading with a restrained diagonal. */
+.forecast > h2 {
+  width: fit-content;
+  min-width: 220px;
+  margin: 0 0 5px;
+  padding: 10px 24px 10px 38px;
+  color: var(--white);
+  background: var(--accent);
+  clip-path: polygon(9% 0, 100% 0, 100% 100%, 0 100%);
+  font-size: clamp(1.03rem, 2vw, 1.55rem);
+  font-weight: 800;
+}
+
+/* Keep seven equal forecast cells in one bordered strip. */
+.forecast-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  background: var(--paper);
+  border: 1px solid var(--border);
+}
+
+/* Align each forecast label, icon, rain probability and temperature pair. */
+.forecast-day {
+  min-width: 0;
+  display: grid;
+  justify-items: center;
+  align-items: center;
+  row-gap: 5px;
+  padding: clamp(8px, 1.4vw, 21px) clamp(4px, .7vw, 11px);
+  text-align: center;
+}
+
+/* Mark today's position in the strip. */
+.forecast-day:first-child { background: var(--today); }
+
+/* Use simple dividers between adjacent forecast cells. */
+.forecast-day + .forecast-day { border-inline-start: 1px solid var(--border); }
+
+/* Fit Persian weekday labels at the seven-column breakpoint. */
+.forecast-day h3 { margin: 0; line-height: 1.35; font-size: clamp(.75rem, 1.4vw, 1.12rem); }
+
+/* Size all daily weather symbols on the same grid. */
+.day-icon { width: clamp(34px, 4.7vw, 64px); height: auto; }
+
+/* Align the droplet and probability as one reading. */
+.rain-chance { display: flex; align-items: center; gap: 3px; font-size: clamp(.75rem, 1.45vw, 1rem); }
+
+/* Keep the precipitation symbol secondary to the weather icon. */
+.rain-chance svg { width: 15px; height: 15px; }
+
+/* Isolate the ordered high and low readings from surrounding RTL text. */
+.day-temperatures {
+  display: flex;
+  justify-content: center;
+  gap: clamp(2px, .4vw, 7px);
+  font-size: clamp(.72rem, 1.4vw, 1.15rem);
+  white-space: nowrap;
+}
+
+/* Emphasize the maximum temperature. */
+.high { font-weight: 800; }
+
+/* Keep the low value readable while visually secondary. */
+.low { color: var(--muted); font-weight: 600; }
+
+/* Keep source attribution quiet and aligned with the main content. */
+footer { padding-block: 17px 24px; color: var(--muted); font-size: .84rem; }
+
+/* Give the data-source link a visible affordance. */
+footer a { color: var(--accent); text-underline-offset: 3px; }
