@@ -20,25 +20,16 @@ const weatherGroups = [
 ];
 const unknownWeather = { label: "نامشخص", icon: "unknown" };
 
-// Fixed artwork paths are selected using resolved city identities.
-const genericImage = "./assets/weather/generic/day.webp";
+// Match resolved cities to the illustration names used by CSS.
 const art = [
-  { id: 112931, country: "IR", names: ["تهران", "tehran"], center: [35.69, 51.42],
-    day: "./assets/weather/tehran/day.webp", night: "./assets/weather/tehran/night.webp", rain: "./assets/weather/tehran/rain.webp" },
-  { id: 113646, country: "IR", names: ["تبریز", "tabriz"], center: [38.08, 46.29],
-    day: "./assets/weather/tabriz/day.webp", night: "./assets/weather/tabriz/night.webp" },
-  { id: 418863, country: "IR", names: ["اصفهان", "isfahan", "esfahan"], center: [32.65, 51.67],
-    day: "./assets/weather/isfahan/day.webp" },
-  { id: 115019, country: "IR", names: ["شیراز", "shiraz"], center: [29.61, 52.53],
-    day: "./assets/weather/shiraz/day.webp", night: "./assets/weather/shiraz/night.webp" },
-  { id: 124665, country: "IR", names: ["مشهد", "mashhad"], center: [36.30, 59.61],
-    day: "./assets/weather/mashhad/day.webp", night: "./assets/weather/mashhad/night.webp" },
-  { id: 111822, country: "IR", names: ["یزد", "yazd"], center: [31.90, 54.37],
-    day: "./assets/weather/yazd/day.webp", night: "./assets/weather/yazd/night.webp" },
-  { id: 2988507, country: "FR", names: ["پاریس", "paris"], center: [48.85, 2.35],
-    day: "./assets/weather/paris/day.webp" },
-  { id: 745044, country: "TR", names: ["استانبول", "istanbul", "i̇stanbul"], center: [41.01, 28.95],
-    day: "./assets/weather/istanbul/day.webp" }
+  { key: "tehran", id: 112931, country: "IR", names: ["تهران", "tehran"], center: [35.69, 51.42] },
+  { key: "tabriz", id: 113646, country: "IR", names: ["تبریز", "tabriz"], center: [38.08, 46.29] },
+  { key: "isfahan", id: 418863, country: "IR", names: ["اصفهان", "isfahan", "esfahan"], center: [32.65, 51.67] },
+  { key: "shiraz", id: 115019, country: "IR", names: ["شیراز", "shiraz"], center: [29.61, 52.53] },
+  { key: "mashhad", id: 124665, country: "IR", names: ["مشهد", "mashhad"], center: [36.30, 59.61] },
+  { key: "yazd", id: 111822, country: "IR", names: ["یزد", "yazd"], center: [31.90, 54.37] },
+  { key: "paris", id: 2988507, country: "FR", names: ["پاریس", "paris"], center: [48.85, 2.35] },
+  { key: "istanbul", id: 745044, country: "TR", names: ["استانبول", "istanbul", "i̇stanbul"], center: [41.01, 28.95] }
 ];
 const countryNames = {
   IR: ["ایران", "iran"],
@@ -57,7 +48,6 @@ const recentList = document.querySelector("#recent-cities");
 const unitButtons = document.querySelectorAll("[data-unit]");
 const weatherPanel = document.querySelector("#weather");
 const currentCard = document.querySelector("#current-card");
-const sceneImage = document.querySelector("#scene-image");
 const daysList = document.querySelector("#forecast-days");
 const dayTemplate = document.querySelector("#day-template");
 
@@ -397,44 +387,25 @@ function normalizedName(name) {
 
 // Select known artwork only for a matching city identity and region.
 function cityArt(city) {
+  const code = normalizedName(city.country_code).toUpperCase();
   for (const scene of art) {
-    const code = normalizedName(city.country_code).toUpperCase();
     const countryMatches = code ? code === scene.country :
       countryNames[scene.country].includes(normalizedName(city.country));
     const nearby = Math.abs(city.latitude - scene.center[0]) < .4 &&
       Math.abs(city.longitude - scene.center[1]) < .4;
     if (nearby && (city.id === scene.id && (!code || countryMatches) ||
-        countryMatches && scene.names.includes(normalizedName(city.name)))) return scene;
+        countryMatches && scene.names.includes(normalizedName(city.name)))) return scene.key;
   }
-  return { day: genericImage };
+  return "generic";
 }
 
-// Apply one fixed scene and the CSS treatment for local conditions.
+// Describe the city's weather to CSS without selecting an image in JavaScript.
 function renderScene(city, current, info) {
-  const images = cityArt(city);
-  const isNight = current.is_day === 0;
-  const knownDay = current.is_day === 1;
-  let image = images.day;
-  if (isNight && images.night) image = images.night;
-  if (knownDay && info.scene === "rain" && images.rain) image = images.rain;
-
-  currentCard.classList.toggle("night", isNight);
-  currentCard.classList.toggle("unknown-light", !isNight && !knownDay);
+  currentCard.dataset.city = cityArt(city);
+  currentCard.classList.toggle("night", current.is_day === 0);
+  currentCard.classList.toggle("unknown-light", current.is_day !== 0 && current.is_day !== 1);
+  currentCard.classList.toggle("rain-weather", info.scene === "rain");
   currentCard.classList.toggle("snow-weather", info.scene === "snow");
-  sceneImage.classList.toggle("night-filter", isNight && !images.night);
-  sceneImage.hidden = false;
-  if (sceneImage.getAttribute("src") !== image) sceneImage.src = image;
-}
-
-// Fall back once to the generic panorama, then let the card background show.
-function recoverScene() {
-  if (sceneImage.getAttribute("src") === genericImage) {
-    sceneImage.hidden = true;
-    sceneImage.removeAttribute("src");
-    return;
-  }
-  sceneImage.classList.toggle("night-filter", currentCard.classList.contains("night"));
-  sceneImage.src = genericImage;
 }
 
 // Format temperatures from the original Celsius values on each render.
@@ -479,15 +450,7 @@ function displayWeather(city, data) {
   displayedForecast = data;
   const current = data.current;
   const info = weatherInfo(current.weather_code);
-  const localDate = typeof current.time === "string" ? current.time.split("T")[0] : "";
-  const day = calendarDate(localDate) ? localDate : data.daily.time[0];
-  const date = document.querySelector("#current-date");
-
   document.querySelector("#location").textContent = cityLabel(city, false);
-  date.dateTime = day;
-  date.textContent = calendarDate(day).toLocaleDateString("fa-IR", {
-    weekday: "long", day: "numeric", month: "long", timeZone: "UTC"
-  });
   document.querySelector("#current-icon").setAttribute("href", "#" + (current.is_day === 0 && info.nightIcon || info.icon));
   document.querySelector("#condition").textContent = info.label;
   const humidityUnit = data.current_units?.relative_humidity_2m === "%" ? data.current_units.relative_humidity_2m : "%";
@@ -522,7 +485,6 @@ function changeUnit(event) {
 }
 
 form.addEventListener("submit", searchCities);
-sceneImage.addEventListener("error", recoverScene);
 for (const button of unitButtons) button.addEventListener("click", changeUnit);
 updateUnitButtons();
 renderRecents();

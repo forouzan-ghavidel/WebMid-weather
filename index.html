@@ -119,10 +119,9 @@
       <p id="cache-status" role="status"></p>
       <article id="current-card" class="current-card">
         <div class="hero">
-          <div class="scene"><img id="scene-image" src="./assets/weather/generic/day.webp" loading="lazy" alt="" hidden></div>
+          <div class="scene" aria-hidden="true"></div>
           <div class="conditions">
             <h2><svg aria-hidden="true"><use href="#pin"></use></svg> <bdi id="location"></bdi></h2>
-            <time id="current-date"></time>
             <div class="temperature-line">
               <svg class="current-icon" viewBox="0 0 64 64" aria-hidden="true"><use id="current-icon"></use></svg>
               <bdi id="current-temperature" dir="ltr"><span id="reading-value"></span><span class="reading-unit"></span></bdi>
