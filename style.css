@@ -53,10 +53,10 @@ button:disabled { cursor: wait; opacity: .6; }
 /* Align the title, form, and temperature controls. */
 .header-layout {
   display: grid;
-  grid-template-columns: max-content minmax(0, 510px) 1fr;
+  grid-template-columns: minmax(max-content, 1fr) minmax(0, 580px) minmax(max-content, 1fr);
   align-items: start;
-  gap: 30px;
-  padding-block: 17px;
+  column-gap: clamp(14px, 2.4vw, 36px);
+  padding-block: 18px;
 }
 
 /* Echo the angled divider at the reference title. */
@@ -66,7 +66,7 @@ h1 {
   padding-inline-start: 22px;
   font-size: clamp(1.3rem, 2vw, 1.8rem);
   font-weight: 800;
-  line-height: 46px;
+  line-height: 50px;
   white-space: nowrap;
 }
 
@@ -84,19 +84,33 @@ h1::before {
 /* Keep recents aligned with the form. */
 .search-area { min-width: 0; }
 
-/* Give the field and the submit control one shared outline. */
-#city-search { display: flex; border: 1px solid #ab88bb; background: var(--paper); }
+/* Group the input and action inside one softly rounded border. */
+#city-search {
+  display: flex;
+  gap: 4px;
+  padding: 3px;
+  border: 1px solid #ad8bbb;
+  border-radius: 9px;
+  background: var(--paper);
+}
+
+/* Tie the input and button together visually when either has focus. */
+#city-search:focus-within { border-color: var(--accent); }
 
 /* Allow the query input to shrink and respect its typed direction. */
 #city-query {
   flex: 1;
   min-width: 0;
   height: 44px;
-  padding-inline: 14px;
+  padding-inline: 11px;
   border: 0;
+  border-radius: 6px;
   color: var(--ink);
   background: transparent;
 }
+
+/* Keep the input's focus ring clear of the containing border. */
+#city-query:focus-visible { outline-offset: -2px; }
 
 /* Keep the Persian placeholder right aligned before the visitor types. */
 #city-query:placeholder-shown { direction: rtl; }
@@ -104,52 +118,76 @@ h1::before {
 /* Keep the placeholder legible against the field. */
 #city-query::placeholder { color: #765e84; }
 
-/* Give the search action a solid, easily recognized target. */
+/* Pair a magnifying glass with a visible action label. */
 .search-button {
-  display: grid;
-  place-items: center;
-  flex: 0 0 62px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  flex: none;
+  padding-inline: 12px;
   border: 0;
+  border-radius: 7px;
   color: white;
   background: var(--accent);
+  font-weight: 700;
 }
 
-/* Size the magnifying glass consistently. */
-.search-button svg { width: 23px; height: 23px; }
+/* Size the icon to the label. */
+.search-button svg { width: 19px; height: 19px; }
 
-/* Change the background to acknowledge hover. */
+/* Acknowledge pointer hover with a deeper purple. */
 .search-button:hover:not(:disabled) { background: #532b79; }
+
+/* Keep the button readable while a search is pending. */
+.search-button:disabled {
+  color: #604b6f;
+  background: #e4d8ec;
+  opacity: 1;
+}
 
 /* Keep both unit labels inside one button with a single focus stop. */
 .unit-toggle {
   display: flex;
   align-items: center;
   justify-self: end;
-  min-height: 46px;
-  padding: 0;
-  border: 1px solid var(--border);
+  min-height: 52px;
+  padding: 3px;
+  gap: 2px;
+  border: 1px solid #ceb8d8;
+  border-radius: 9px;
   color: var(--accent);
   background: var(--paper);
   font-weight: 700;
 }
 
 /* Give the two labels equal space within the toggle. */
-.unit-toggle span { display: grid; min-width: 39px; min-height: 44px; place-items: center; }
+.unit-toggle span {
+  display: grid;
+  min-width: 35px;
+  min-height: 44px;
+  place-items: center;
+  border-radius: 6px;
+}
+
+/* Give the full toggle a clear hover boundary. */
+.unit-toggle:hover { border-color: var(--accent); }
 
 /* Highlight the active unit with a high-contrast fill. */
 .unit-toggle[aria-pressed="false"] .unit-celsius,
 .unit-toggle[aria-pressed="true"] .unit-fahrenheit { color: white; background: #5b3984; }
 
 /* Keep recent cities immediately below the form. */
-.recent { display: flex; gap: 8px; align-items: baseline; margin-block-start: 7px; }
+.recent { display: flex; gap: 10px; align-items: flex-start; margin-block-start: 8px; }
 
 /* Style the recent-cities label as secondary text. */
-.recent > span { flex: none; font-size: .85rem; color: var(--muted); }
+.recent > span { flex: none; margin-block-start: 7px; font-size: .85rem; color: var(--muted); }
 
 /* Wrap longer recent-city names without shifting the header columns. */
-.recent-cities { display: flex; flex-wrap: wrap; gap: 5px; min-width: 0; }
+.recent-cities { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
 
-/* Share square geometry between recent cities and search results. */
+/* Give recent cities and search results a shared text and border treatment. */
 .recent-cities button, .city-results button {
   border: 1px solid var(--border);
   color: var(--ink);
@@ -159,7 +197,10 @@ h1::before {
 }
 
 /* Keep long recent labels within their available space. */
-.recent-cities button { max-width: 100%; min-height: 34px; font-size: .84rem; }
+.recent-cities button { max-width: 100%; min-height: 34px; border-radius: 7px; font-size: .84rem; }
+
+/* Keep recent cities readable while their requests are locked. */
+.recent-cities button:disabled { color: #604b6f; background: #efe7f1; opacity: 1; }
 
 /* Indicate the currently displayed recent city. */
 .recent-cities button[aria-current="true"] { border-color: #9c74b6; background: var(--today); }
@@ -517,7 +558,7 @@ footer a { color: var(--accent); text-underline-offset: 3px; }
   /* Reduce exterior margins without affecting the seven-column grid. */
   .shell { width: calc(100% - 32px); }
   /* Leave sufficient width for the form between title and units. */
-  .header-layout { grid-template-columns: max-content minmax(0, 1fr) max-content; gap: 15px; padding-block: 15px; }
+  .header-layout { grid-template-columns: max-content minmax(0, 1fr) max-content; column-gap: 14px; padding-block: 15px; }
   /* Widen the panel so readings fit at intermediate widths. */
   .hero { grid-template-columns: 37% minmax(0, 1fr); min-height: clamp(180px, 29vw, 246px); }
   /* Cover the full width behind the wider panel. */
