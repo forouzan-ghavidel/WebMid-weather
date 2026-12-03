@@ -52,6 +52,8 @@ const submitButton = document.querySelector("#submit-search");
 const statusLine = document.querySelector("#search-status");
 const cacheStatus = document.querySelector("#cache-status");
 const resultsList = document.querySelector("#city-results");
+const recentArea = document.querySelector("#recent");
+const recentList = document.querySelector("#recent-cities");
 const unitButtons = document.querySelectorAll("[data-unit]");
 const weatherPanel = document.querySelector("#weather");
 const currentCard = document.querySelector("#current-card");
@@ -60,8 +62,21 @@ const daysList = document.querySelector("#forecast-days");
 const dayTemplate = document.querySelector("#day-template");
 
 let busy = false;
+let displayedCity = null;
 let displayedForecast = null;
 let unit = readStorage("unit") === "F" ? "F" : "C";
+let recents = [];
+const savedRecents = readStorage("recents");
+if (Array.isArray(savedRecents)) {
+  for (const city of savedRecents) {
+    if (validCity(city) && !recents.some(function (recent) {
+      // Collapse duplicate stored cities using the same identity as live views.
+      return sameCity(recent, city);
+    })) recents.push(city);
+    if (recents.length === 5) break;
+  }
+}
+
 // Read a namespaced value, including when storage is disabled or corrupt.
 function readStorage(key) {
   try {
@@ -104,6 +119,11 @@ function cityDetails(result) {
 // Use exact coordinates for both the cache and coordinate aliases.
 function coordinates(city) {
   return city.latitude + "," + city.longitude;
+}
+
+// Recognize a revisit by its resolved ID or identical coordinates.
+function sameCity(first, second) {
+  return (Number.isInteger(first.id) && first.id === second.id) || coordinates(first) === coordinates(second);
 }
 
 // Join the available place names without inventing missing metadata.
@@ -163,6 +183,7 @@ function setBusy(value) {
   busy = value;
   submitButton.disabled = value;
   for (const button of resultsList.querySelectorAll("button")) button.disabled = value;
+  for (const button of recentList.querySelectorAll("button")) button.disabled = value;
 }
 
 // Remove city choices when a different action supersedes them.
@@ -179,7 +200,7 @@ function cityButton(city, label) {
   button.textContent = label;
   button.disabled = busy;
   button.addEventListener("click", function () {
-    // Use the selected result coordinates directly.
+    // Both result lists use the saved coordinates directly.
     selectCity(city);
   });
   return button;
@@ -203,6 +224,41 @@ function renderResults(cities) {
     resultsList.append(item);
   }
   resultsList.hidden = false;
+}
+
+// Keep recent buttons short unless several listed cities share a name.
+function recentLabel(city) {
+  let matches = 0;
+  for (const other of recents) {
+    if (normalizedName(city.name) === normalizedName(other.name)) matches += 1;
+  }
+  return matches === 1 ? city.name : distinctLabel(city, recents);
+}
+
+// Rebuild the recent buttons and preserve the focused identity when possible.
+function renderRecents() {
+  const focusKey = recentList.contains(document.activeElement) ? document.activeElement.dataset.city : null;
+  let focusButton = null;
+  recentList.replaceChildren();
+  for (const city of recents) {
+    const button = cityButton(city, recentLabel(city));
+    button.dataset.city = coordinates(city);
+    if (displayedCity && sameCity(displayedCity, city)) button.setAttribute("aria-current", "true");
+    if (button.dataset.city === focusKey) focusButton = button;
+    recentList.append(button);
+  }
+  recentArea.hidden = recents.length === 0;
+  if (focusButton && !busy) focusButton.focus();
+}
+
+// Keep the five most recently displayed distinct cities.
+function rememberCity(city) {
+  const next = [city];
+  for (const recent of recents) {
+    if (!sameCity(recent, city) && next.length < 5) next.push(recent);
+  }
+  recents = next;
+  writeStorage("recents", recents);
 }
 
 // Resolve trimmed queries and distinguish missing results from API failures.
@@ -241,12 +297,14 @@ async function searchCities(event) {
     showStatus("جست‌وجوی شهر انجام نشد. دوباره تلاش کنید.", "error");
   } finally {
     setBusy(false);
+    renderRecents();
   }
 }
 
-// Load the weather for the selected search result.
+// Reuse the weather path for manual selection and recent-city clicks.
 async function selectCity(city) {
   if (busy) return;
+  const fromRecent = recentList.contains(document.activeElement);
   const fromResults = resultsList.contains(document.activeElement);
   clearResults();
   setBusy(true);
@@ -254,6 +312,12 @@ async function selectCity(city) {
     await getWeather(city);
   } finally {
     setBusy(false);
+    if (fromRecent) {
+      for (const button of recentList.querySelectorAll("button")) {
+        if (button.dataset.city === coordinates(city)) button.focus();
+      }
+    }
+    renderRecents();
     if (fromResults && document.activeElement === document.body) queryInput.focus();
   }
 }
@@ -411,6 +475,7 @@ function renderForecast(daily) {
 
 // Update the place, illustration, readings, and forecast from one valid response.
 function displayWeather(city, data) {
+  displayedCity = city;
   displayedForecast = data;
   const current = data.current;
   const info = weatherInfo(current.weather_code);
@@ -433,6 +498,7 @@ function displayWeather(city, data) {
   renderTemperatures();
   renderForecast(data.daily);
   weatherPanel.hidden = false;
+  rememberCity(city);
 }
 
 // Keep the active unit exposed to both sighted and screen reader users.
@@ -459,3 +525,4 @@ form.addEventListener("submit", searchCities);
 sceneImage.addEventListener("error", recoverScene);
 for (const button of unitButtons) button.addEventListener("click", changeUnit);
 updateUnitButtons();
+renderRecents();
