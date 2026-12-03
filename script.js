@@ -20,6 +20,30 @@ const unknownWeather = { label: "نامشخص", icon: "unknown" };
 
 // Fixed artwork paths are selected using resolved city identities.
 const genericImage = "./assets/weather/generic/day.webp";
+const art = [
+  { id: 112931, country: "IR", names: ["تهران", "tehran"], center: [35.69, 51.42],
+    day: "./assets/weather/tehran/day.webp", night: "./assets/weather/tehran/night.webp", rain: "./assets/weather/tehran/rain.webp" },
+  { id: 113646, country: "IR", names: ["تبریز", "tabriz"], center: [38.08, 46.29],
+    day: "./assets/weather/tabriz/day.webp", night: "./assets/weather/tabriz/night.webp" },
+  { id: 418863, country: "IR", names: ["اصفهان", "isfahan", "esfahan"], center: [32.65, 51.67],
+    day: "./assets/weather/isfahan/day.webp" },
+  { id: 115019, country: "IR", names: ["شیراز", "shiraz"], center: [29.61, 52.53],
+    day: "./assets/weather/shiraz/day.webp", night: "./assets/weather/shiraz/night.webp" },
+  { id: 124665, country: "IR", names: ["مشهد", "mashhad"], center: [36.30, 59.61],
+    day: "./assets/weather/mashhad/day.webp", night: "./assets/weather/mashhad/night.webp" },
+  { id: 111822, country: "IR", names: ["یزد", "yazd"], center: [31.90, 54.37],
+    day: "./assets/weather/yazd/day.webp", night: "./assets/weather/yazd/night.webp" },
+  { id: 2988507, country: "FR", names: ["پاریس", "paris"], center: [48.85, 2.35],
+    day: "./assets/weather/paris/day.webp" },
+  { id: 745044, country: "TR", names: ["استانبول", "istanbul", "i̇stanbul"], center: [41.01, 28.95],
+    day: "./assets/weather/istanbul/day.webp" }
+];
+const countryNames = {
+  IR: ["ایران", "iran"],
+  FR: ["فرانسه", "france"],
+  TR: ["ترکیه", "turkey", "türkiye"]
+};
+
 const form = document.querySelector("#city-search");
 const queryInput = document.querySelector("#city-query");
 const submitButton = document.querySelector("#submit-search");
@@ -243,9 +267,29 @@ function weatherInfo(code) {
   return unknownWeather;
 }
 
+// Normalize common place-name variations used in artwork matching.
+function normalizedName(name) {
+  return typeof name === "string" ? name.trim().replace(/\s+/g, " ").toLowerCase()
+    .replace(/[يى]/g, "ی").replace(/ك/g, "ک") : "";
+}
+
+// Select known artwork only for a matching city identity and region.
+function cityArt(city) {
+  for (const scene of art) {
+    const code = normalizedName(city.country_code).toUpperCase();
+    const countryMatches = code ? code === scene.country :
+      countryNames[scene.country].includes(normalizedName(city.country));
+    const nearby = Math.abs(city.latitude - scene.center[0]) < .4 &&
+      Math.abs(city.longitude - scene.center[1]) < .4;
+    if (nearby && (city.id === scene.id && (!code || countryMatches) ||
+        countryMatches && scene.names.includes(normalizedName(city.name)))) return scene;
+  }
+  return { day: genericImage };
+}
+
 // Apply one fixed scene and the CSS treatment for local conditions.
 function renderScene(city, current, info) {
-  const images = { day: genericImage };
+  const images = cityArt(city);
   const isNight = current.is_day === 0;
   const knownDay = current.is_day === 1;
   let image = images.day;
