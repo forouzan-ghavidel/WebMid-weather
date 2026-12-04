@@ -412,11 +412,12 @@ function clearWeather() {
 
 // Prefer fresh cache data, then the live API, then this city's stale data.
 async function getWeather(city) {
+  const inputValue = queryInput.value;
   const key = "forecast:" + coordinates(city);
   const saved = readCache(key);
   const age = saved ? Date.now() - saved.savedAt : Infinity;
   if (age < cacheLifetime) {
-    displayWeather(city, saved.data);
+    displayWeather(city, saved.data, inputValue);
     describeCache("cached", age);
     showStatus("");
     return;
@@ -437,7 +438,7 @@ async function getWeather(city) {
   } catch {
     showStatus("دریافت وضعیت هوا ممکن نشد. دوباره تلاش کنید.", "error");
     if (saved) {
-      displayWeather(city, saved.data);
+      displayWeather(city, saved.data, inputValue);
       describeCache("stale", Date.now() - saved.savedAt);
     } else {
       clearWeather();
@@ -446,7 +447,7 @@ async function getWeather(city) {
   }
 
   writeStorage(key, { savedAt: Date.now(), data });
-  displayWeather(city, data);
+  displayWeather(city, data, inputValue);
   describeCache("");
   showStatus("");
 }
@@ -528,7 +529,8 @@ function renderForecast(daily) {
 }
 
 // Update the place, illustration, readings, and forecast from one valid response.
-function displayWeather(city, data) {
+function displayWeather(city, data, inputValue) {
+  if (queryInput.value === inputValue) queryInput.value = city.name;
   displayedCity = city;
   displayedForecast = data;
   const current = data.current;
