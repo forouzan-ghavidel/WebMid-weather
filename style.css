@@ -99,9 +99,12 @@ h1::before {
 /* Tie the input and button together visually when either has focus. */
 #city-search:focus-within { border-color: var(--accent); }
 
+/* Anchor submitted search results to the input without moving the page. */
+.query-field { position: relative; flex: 1; min-width: 0; }
+
 /* Allow the query input to shrink and respect its typed direction. */
 #city-query {
-  flex: 1;
+  width: 100%;
   min-width: 0;
   height: 44px;
   padding-inline: 11px;
@@ -189,8 +192,8 @@ h1::before {
 /* Wrap longer recent-city names without shifting the header columns. */
 .recent-cities { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
 
-/* Give recent cities and search results a shared text and border treatment. */
-.recent-cities button, .city-results button {
+/* Give recent cities a consistent text and border treatment. */
+.recent-cities button {
   border: 1px solid var(--border);
   color: var(--ink);
   background: var(--paper);
@@ -219,7 +222,7 @@ h1::before {
 .recent-cities button[aria-current="true"] { border-color: #9c74b6; background: var(--today); }
 
 /* Provide pointer feedback for selectable locations. */
-.recent-cities button:hover:not(:disabled), .city-results button:hover:not(:disabled) {
+.recent-cities button:hover:not(:disabled) {
   border-color: #8e61a8;
   background: var(--today);
 }
@@ -230,24 +233,64 @@ h1::before {
 /* Group status text with the search results. */
 #search-status { margin: 0 0 12px; color: var(--muted); }
 
+/* Announce multiple matches without a redundant visible instruction. */
+#search-status[data-kind="results"] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
 /* Remove blank space once the announcement has cleared. */
 #search-status:empty { margin: 0; }
 
 /* Make errors and stale data stand out without a badge. */
 #search-status[data-kind="error"] { color: #7d325f; font-weight: 700; }
 
-/* Present city disambiguation as a compact native list. */
+/* Float submitted city matches directly below the input. */
 .city-results {
-  display: grid;
-  gap: 5px;
-  max-width: 660px;
+  position: absolute;
+  z-index: 10;
+  inset-block-start: calc(100% + 8px);
+  inset-inline: 0;
   list-style: none;
-  padding: 0;
-  margin: 0 0 14px;
+  padding: 4px;
+  margin: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--paper);
+  box-shadow: 0 6px 18px #321e541a;
 }
 
-/* Make the complete result row selectable. */
-.city-results button { width: 100%; min-height: 44px; text-align: start; }
+/* Make each complete result row a native keyboard-accessible target. */
+.city-results button {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+  min-height: 52px;
+  padding: 10px 8px;
+  border: 0;
+  border-radius: 6px;
+  color: var(--ink);
+  background: transparent;
+  text-align: start;
+  direction: rtl;
+  overflow-wrap: anywhere;
+}
+
+/* Keep the location marker fixed beside wrapping result labels. */
+.city-results svg { flex: none; width: 18px; height: 18px; margin-block-start: 3px; color: var(--accent); }
+
+/* Stack city names above the returned geographic details. */
+.result-label { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+
+/* Give the city name primary emphasis. */
+.result-label bdi { font-weight: 600; }
+
+/* Keep administrative region and country secondary and readable. */
+.result-label small { color: var(--muted); line-height: 1.7; }
+
+/* Highlight both pointer and keyboard selection inside the dropdown. */
+.city-results button:hover:not(:disabled), .city-results button:focus-visible { background: var(--today); }
+
+/* Keep focus outlines inside the popup border. */
+.city-results button:focus-visible { outline-offset: -2px; }
 
 /* Keep the initial search invitation compact and centered. */
 .empty-state {

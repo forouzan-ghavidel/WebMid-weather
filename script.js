@@ -199,7 +199,27 @@ function cityButton(city, label) {
 function renderResults(cities) {
   for (const city of cities) {
     const item = document.createElement("li");
-    item.append(cityButton(city, cityLabel(city, true)));
+    const button = cityButton(city, "");
+    const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    icon.setAttribute("aria-hidden", "true");
+    icon.setAttribute("viewBox", "0 0 24 24");
+    const symbol = document.createElementNS("http://www.w3.org/2000/svg", "use");
+    symbol.setAttribute("href", "#pin");
+    icon.append(symbol);
+    const label = document.createElement("span");
+    label.className = "result-label";
+    const name = document.createElement("bdi");
+    name.textContent = city.name;
+    label.append(name);
+    const metadata = [city.admin1, city.country].filter(Boolean).join("، ");
+    if (metadata) {
+      const details = document.createElement("small");
+      details.dir = "auto";
+      details.textContent = metadata;
+      label.append(details);
+    }
+    button.append(icon, label);
+    item.append(button);
     resultsList.append(item);
   }
   resultsList.hidden = false;
@@ -270,7 +290,7 @@ async function searchCities(event) {
       await getWeather(cities[0]);
     } else {
       renderResults(cities);
-      showStatus("یکی از شهرهای زیر را انتخاب کنید.");
+      showStatus("یکی از شهرهای زیر را انتخاب کنید.", "results");
     }
   } catch {
     showStatus("جست‌وجوی شهر انجام نشد. دوباره تلاش کنید.", "error");

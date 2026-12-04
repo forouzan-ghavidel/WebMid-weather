@@ -90,8 +90,11 @@
       <h1>هوای شهر من</h1>
       <div class="search-area">
         <form id="city-search" role="search">
-          <label class="sr-only" for="city-query">نام شهر</label>
-          <input id="city-query" type="search" dir="auto" placeholder="نام شهر را وارد کنید..." autocomplete="off">
+          <div class="query-field">
+            <label class="sr-only" for="city-query">نام شهر</label>
+            <input id="city-query" type="search" dir="auto" placeholder="نام شهر را وارد کنید..." autocomplete="off" aria-controls="city-results">
+            <ul id="city-results" class="city-results" aria-label="نتایج جست‌وجو" hidden></ul>
+          </div>
           <button id="submit-search" class="search-button" type="submit">
             <svg aria-hidden="true"><use href="#search-icon"></use></svg>
             <span>جست‌وجو</span>
@@ -110,10 +113,9 @@
   </header>
 
   <main class="shell">
-    <!-- Messages and disambiguation stay next to the search. -->
+    <!-- Announce search progress and errors above the weather content. -->
     <div class="search-feedback">
       <p id="search-status" role="status"></p>
-      <ul id="city-results" class="city-results" aria-label="نتایج جست‌وجو" hidden></ul>
     </div>
 
     <!-- Introduce the search before the first valid forecast is displayed. -->
