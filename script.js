@@ -164,7 +164,14 @@ async function requestJson(endpoint, params) {
 // Announce progress, results, and errors without interrupting keyboard use.
 function showStatus(message, kind = "") {
   statusLine.textContent = message;
-  statusLine.dataset.kind = kind;
+  statusLine.dataset.kind = kind || (message ? "progress" : "");
+  if (kind === "validation") {
+    queryInput.setAttribute("aria-invalid", "true");
+    queryInput.setAttribute("aria-describedby", "search-status");
+  } else {
+    queryInput.removeAttribute("aria-invalid");
+    queryInput.removeAttribute("aria-describedby");
+  }
 }
 
 // Lock network-entry controls together while a request is pending.
@@ -268,7 +275,7 @@ async function searchCities(event) {
   clearResults();
   const query = queryInput.value.trim();
   if (!query) {
-    showStatus("نام شهر را وارد کنید.", "error");
+    showStatus("نام شهر را وارد کنید.", "validation");
     return;
   }
 

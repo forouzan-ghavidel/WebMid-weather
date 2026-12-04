@@ -227,20 +227,60 @@ h1::before {
   background: var(--today);
 }
 
-/* Leave space above the card and keep feedback near its form. */
-.search-feedback { padding-block-start: 12px; }
+/* Keep the content clear of the header even when feedback is empty. */
+main.shell { padding-block-start: 12px; }
 
-/* Group status text with the search results. */
-#search-status { margin: 0 0 12px; color: var(--muted); }
+/* Group independent messages without reserving any empty space. */
+.search-feedback { display: grid; }
+
+/* Share readable type and the existing purple progress palette. */
+.feedback {
+  --feedback-color: #6b4594;
+  --feedback-background: #f1eaf8;
+  --feedback-border: #dccce9;
+  margin: 0;
+  color: var(--feedback-color);
+  font-size: .875rem;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+
+/* Frame only visible messages, leaving empty live regions at zero height. */
+.feedback:not(:empty):not([data-kind="results"]) {
+  margin-block-end: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--feedback-border);
+  border-inline-start: 3px solid currentColor;
+  border-radius: 8px;
+  background: var(--feedback-background);
+}
 
 /* Announce multiple matches without a redundant visible instruction. */
 #search-status[data-kind="results"] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
-/* Remove blank space once the announcement has cleared. */
-#search-status:empty { margin: 0; }
+/* Use the same error treatment for requests and field validation. */
+.feedback[data-kind="error"], .feedback[data-kind="validation"] {
+  --feedback-color: #a12d45;
+  --feedback-background: #fff1f3;
+  --feedback-border: #edc8d0;
+}
 
-/* Make errors and stale data stand out without a badge. */
-#search-status[data-kind="error"] { color: #7d325f; font-weight: 700; }
+/* Keep fresh-cache provenance secondary while preserving its full message. */
+.feedback[data-kind="cached"] {
+  --feedback-color: #62546f;
+  --feedback-background: #f0edf3;
+  --feedback-border: #dbd4e2;
+}
+
+/* Distinguish stale-data warnings with amber and their existing explicit label. */
+.feedback[data-kind="stale"] {
+  --feedback-color: #88550d;
+  --feedback-background: #fff5df;
+  --feedback-border: #e7d2a4;
+}
+
+/* Visually tie the validation message to the affected search field. */
+#city-query[aria-invalid="true"] { background: #fff1f3; box-shadow: inset 0 0 0 1px #a12d45; }
 
 /* Float submitted city matches directly below the input. */
 .city-results {
@@ -719,12 +759,3 @@ h1::before {
   /* Keep mobile highs and lows comfortable to read. */
   .day-temperatures { font-size: .84rem; }
 }
-
-/* Keep cache provenance with the weather it describes. */
-#cache-status { margin: 0 0 8px; color: var(--muted); font-size: .82rem; line-height: 1.7; }
-
-/* Remove space when the data has just arrived live. */
-#cache-status:empty { margin: 0; }
-
-/* Highlight stale data with readable text in addition to its label. */
-#cache-status[data-kind="stale"] { color: #7d325f; font-weight: 700; }

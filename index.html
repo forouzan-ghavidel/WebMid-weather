@@ -113,9 +113,10 @@
   </header>
 
   <main class="shell">
-    <!-- Announce search progress and errors above the weather content. -->
+    <!-- Keep independent search and forecast feedback together above the content. -->
     <div class="search-feedback">
-      <p id="search-status" role="status"></p>
+      <p id="search-status" class="feedback" role="status" aria-atomic="true"></p>
+      <p id="cache-status" class="feedback" role="status" aria-atomic="true"></p>
     </div>
 
     <!-- Introduce the search before the first valid forecast is displayed. -->
@@ -126,8 +127,7 @@
     </section>
 
     <div id="weather" hidden>
-      <p id="cache-status" role="status"></p>
-      <article id="current-card" class="current-card">
+      <article id="current-card" class="current-card" aria-describedby="cache-status">
         <div class="hero">
           <div class="scene" aria-hidden="true"></div>
           <div class="conditions">
@@ -154,7 +154,7 @@
           </div>
         </dl>
       </article>
-      <section class="forecast" aria-labelledby="forecast-heading">
+      <section class="forecast" aria-labelledby="forecast-heading" aria-describedby="cache-status">
         <h2 id="forecast-heading">پیش‌بینی هفت روز</h2>
         <ol id="forecast-days" class="forecast-days"></ol>
       </section>
