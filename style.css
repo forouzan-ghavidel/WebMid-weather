@@ -249,6 +249,40 @@ h1::before {
 /* Make the complete result row selectable. */
 .city-results button { width: 100%; min-height: 44px; text-align: start; }
 
+/* Give the initial search guidance a contained frame matching the weather card. */
+.empty-state {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  min-height: 285px;
+  border: 1px solid var(--border);
+  border-radius: var(--card-radius);
+  overflow: hidden;
+  background: var(--paper);
+}
+
+/* Center the introduction beside the panorama with comfortable text spacing. */
+.empty-copy { align-self: center; padding: clamp(24px, 4vw, 56px); }
+
+/* Use the existing heading scale and purple ink for the search invitation. */
+.empty-copy h2 { margin: 0 0 12px; font-size: clamp(1.25rem, 2.2vw, 1.8rem); line-height: 1.6; }
+
+/* Keep the explanation readable without adding another control. */
+.empty-copy p { margin: 0; max-width: 42ch; color: var(--muted); line-height: 2; }
+
+/* Reuse the generic skyline and echo the weather card's diagonal boundary. */
+.empty-scene {
+  background: #d7d0e6 url("./assets/weather/generic/day.webp") center bottom / cover no-repeat;
+  clip-path: polygon(0 0, 100% 0, 87% 100%, 0 100%);
+}
+
+/* Stack the introduction and panorama on phones. */
+@media (max-width: 599.98px) {
+  /* Let the text define the initial panel height at narrow widths. */
+  .empty-state { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  /* Retain the full skyline below the invitation without clipping. */
+  .empty-scene { aspect-ratio: 3.18; clip-path: none; }
+}
+
 /* Clip the outer weather card and set its default daylight artwork and palette. */
 .current-card {
   --hero-panel: #654789;

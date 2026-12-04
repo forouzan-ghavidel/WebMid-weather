@@ -448,6 +448,7 @@ function displayWeather(city, data) {
   renderTemperatures();
   renderForecast(data.daily);
   weatherPanel.hidden = false;
+  document.querySelector("#empty-state").hidden = true;
   rememberCity(city);
 }
 

@@ -112,9 +112,18 @@
   <main class="shell">
     <!-- Messages and disambiguation stay next to the search. -->
     <div class="search-feedback">
-      <p id="search-status" role="status">نام شهر را برای دیدن وضعیت هوا جست‌وجو کنید.</p>
+      <p id="search-status" role="status"></p>
       <ul id="city-results" class="city-results" aria-label="نتایج جست‌وجو" hidden></ul>
     </div>
+
+    <!-- Introduce the search before the first valid forecast is displayed. -->
+    <section id="empty-state" class="empty-state" aria-labelledby="empty-heading">
+      <div class="empty-copy">
+        <h2 id="empty-heading">هوای شهر شما چگونه است؟</h2>
+        <p>نام شهر موردنظر خود را به فارسی یا انگلیسی جست‌وجو کنید تا وضعیت فعلی هوا و پیش‌بینی هفت روز آینده را ببینید.</p>
+      </div>
+      <div class="empty-scene" aria-hidden="true"></div>
+    </section>
 
     <div id="weather" hidden>
       <p id="cache-status" role="status"></p>
