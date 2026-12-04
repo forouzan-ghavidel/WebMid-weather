@@ -616,12 +616,6 @@ h1::before {
 /* Keep the low value readable while visually secondary. */
 .low { color: var(--muted); font-weight: 600; }
 
-/* Keep source attribution quiet and aligned with the main content. */
-footer { padding-block: 17px 24px; color: var(--muted); font-size: .84rem; }
-
-/* Give the data-source link a visible affordance. */
-footer a { color: var(--accent); text-underline-offset: 3px; }
-
 /* Let the desktop forecast dividers echo the main diagonal. */
 @media (min-width: 1000px) {
   /* Make room for the shallow diagonal within each cell. */
