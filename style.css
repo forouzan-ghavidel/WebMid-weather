@@ -675,7 +675,7 @@ footer a { color: var(--accent); text-underline-offset: 3px; }
 }
 
 /* Keep cache provenance with the weather it describes. */
-#cache-status { margin: 0 0 8px; color: var(--muted); font-size: .9rem; }
+#cache-status { margin: 0 0 8px; color: var(--muted); font-size: .82rem; line-height: 1.7; }
 
 /* Remove space when the data has just arrived live. */
 #cache-status:empty { margin: 0; }

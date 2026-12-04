@@ -316,9 +316,13 @@ function describeCache(kind, age) {
     cacheStatus.textContent = "";
     return;
   }
+  if (kind !== "stale" && age < 60000) {
+    cacheStatus.textContent = "حافظهٔ موقت · کمتر از یک دقیقه پیش";
+    return;
+  }
   const minutes = numbers.format(Math.floor(age / 60000));
-  const prefix = kind === "stale" ? "داده‌ی قدیمی، " : "داده از حافظهٔ موقت، ";
-  cacheStatus.textContent = prefix + minutes + " دقیقه پیش دریافت شده است.";
+  const prefix = kind === "stale" ? "داده‌ی قدیمی" : "حافظهٔ موقت";
+  cacheStatus.textContent = prefix + " · دریافت‌شده " + minutes + " دقیقه پیش";
 }
 
 // Prefer fresh cache data, then the live API, then this city's stale data.
