@@ -248,12 +248,21 @@ main.shell { padding-block-start: 12px; }
 /* Frame only visible messages, leaving empty live regions at zero height. */
 .feedback:not(:empty):not([data-kind="results"]) {
   margin-block-end: 8px;
-  padding: 10px 12px;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 7px 10px;
   border: 1px solid var(--feedback-border);
   border-inline-start: 3px solid currentColor;
   border-radius: 8px;
   background: var(--feedback-background);
 }
+
+/* Keep decorative status symbols small and aligned with the first text line. */
+.feedback-icon { flex: none; width: 16px; height: 16px; margin-block-start: .3em; }
+
+/* Let status text wrap naturally beside its fixed-size symbol. */
+.feedback-text { min-width: 0; }
 
 /* Announce multiple matches without a redundant visible instruction. */
 #search-status[data-kind="results"] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

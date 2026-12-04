@@ -161,10 +161,31 @@ async function requestJson(endpoint, params) {
   return response.json();
 }
 
+// Render a shared inline message with a decorative icon and plain text.
+function renderFeedback(element, message, kind) {
+  element.dataset.kind = kind;
+  element.replaceChildren();
+  if (!message) return;
+  if (kind !== "results") {
+    const symbols = { error: "error", validation: "error", cached: "info", stale: "warning", progress: "loading" };
+    const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    icon.setAttribute("viewBox", "0 0 24 24");
+    icon.setAttribute("aria-hidden", "true");
+    icon.classList.add("feedback-icon");
+    const symbol = document.createElementNS("http://www.w3.org/2000/svg", "use");
+    symbol.setAttribute("href", "#feedback-" + symbols[kind]);
+    icon.append(symbol);
+    element.append(icon);
+  }
+  const text = document.createElement("span");
+  text.className = "feedback-text";
+  text.textContent = message;
+  element.append(text);
+}
+
 // Announce progress, results, and errors without interrupting keyboard use.
 function showStatus(message, kind = "") {
-  statusLine.textContent = message;
-  statusLine.dataset.kind = kind || (message ? "progress" : "");
+  renderFeedback(statusLine, message, kind || (message ? "progress" : ""));
   if (kind === "validation") {
     queryInput.setAttribute("aria-invalid", "true");
     queryInput.setAttribute("aria-describedby", "search-status");
@@ -292,6 +313,7 @@ async function searchCities(event) {
     }
 
     if (cities.length === 0) {
+      clearWeather();
       showStatus("شهری با این نام پیدا نشد", "error");
     } else if (cities.length === 1) {
       await getWeather(cities[0]);
@@ -338,18 +360,26 @@ function readCache(key) {
 
 // Keep cache provenance attached to the weather that is actually displayed.
 function describeCache(kind, age) {
-  cacheStatus.dataset.kind = kind;
   if (!kind) {
-    cacheStatus.textContent = "";
+    renderFeedback(cacheStatus, "", kind);
     return;
   }
   if (kind !== "stale" && age < 60000) {
-    cacheStatus.textContent = "حافظهٔ موقت · کمتر از یک دقیقه پیش";
+    renderFeedback(cacheStatus, "حافظهٔ موقت · کمتر از یک دقیقه پیش", kind);
     return;
   }
   const minutes = numbers.format(Math.floor(age / 60000));
   const prefix = kind === "stale" ? "داده‌ی قدیمی" : "حافظهٔ موقت";
-  cacheStatus.textContent = prefix + " · دریافت‌شده " + minutes + " دقیقه پیش";
+  renderFeedback(cacheStatus, prefix + " · دریافت‌شده " + minutes + " دقیقه پیش", kind);
+}
+
+// Restore the search invitation when no forecast belongs to the requested result.
+function clearWeather() {
+  weatherPanel.hidden = true;
+  document.querySelector("#empty-state").hidden = false;
+  displayedCity = null;
+  displayedForecast = null;
+  describeCache("");
 }
 
 // Prefer fresh cache data, then the live API, then this city's stale data.
@@ -381,6 +411,8 @@ async function getWeather(city) {
     if (saved) {
       displayWeather(city, saved.data);
       describeCache("stale", Date.now() - saved.savedAt);
+    } else {
+      clearWeather();
     }
     return;
   }
