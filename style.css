@@ -227,8 +227,8 @@ h1::before {
   background: var(--today);
 }
 
-/* Keep the content clear of the header even when feedback is empty. */
-main.shell { padding-block-start: 12px; }
+/* Keep content clear of the header and the bottom edge, including mobile safe areas. */
+main.shell { padding-block-start: 12px; padding-block-end: calc(32px + env(safe-area-inset-bottom, 0px)); }
 
 /* Group independent messages without reserving any empty space. */
 .search-feedback { display: grid; }
