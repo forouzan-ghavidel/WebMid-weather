@@ -641,6 +641,12 @@ main.shell { padding-block-start: 12px; }
 /* Fit Persian weekday labels at the seven-column breakpoint. */
 .forecast-day h3 { margin: 0; line-height: 1.35; font-size: clamp(.75rem, 1.4vw, 1.12rem); }
 
+/* Keep the weather symbol and optional unknown-code label together. */
+.day-condition { display: grid; justify-items: center; gap: 2px; }
+
+/* Make unrecognized forecast codes visible without changing normal cards. */
+.unknown-condition { font-size: .7rem; line-height: 1.4; }
+
 /* Size all daily weather symbols on the same grid. */
 .day-icon { width: clamp(34px, 4.7vw, 64px); height: auto; }
 

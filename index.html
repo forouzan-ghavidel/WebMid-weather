@@ -177,7 +177,10 @@
       <template id="day-template">
         <li class="forecast-day">
           <h3></h3>
-          <svg class="day-icon" viewBox="0 0 64 64" role="img"><use></use></svg>
+          <div class="day-condition">
+            <svg class="day-icon" viewBox="0 0 64 64" role="img"><use></use></svg>
+            <span class="unknown-condition" hidden></span>
+          </div>
           <div class="rain-chance">
             <svg aria-hidden="true"><use href="#drop"></use></svg>
             <span class="sr-only">احتمال بارش</span><bdi dir="ltr"></bdi>

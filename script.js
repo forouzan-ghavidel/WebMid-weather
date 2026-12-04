@@ -486,6 +486,9 @@ function renderForecast(daily) {
     const low = temperature(daily.temperature_2m_min[i]);
     card.querySelector("h3").textContent = day;
     card.querySelector(".day-icon").setAttribute("aria-label", info.label);
+    const unknownLabel = card.querySelector(".unknown-condition");
+    unknownLabel.hidden = info !== unknownWeather;
+    unknownLabel.textContent = info === unknownWeather ? info.label : "";
     card.querySelector("use").setAttribute("href", "#" + info.icon);
     const rain = numbers.format(daily.precipitation_probability_max[i]) + "%";
     card.querySelector(".rain-chance bdi").textContent = rain;
