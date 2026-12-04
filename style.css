@@ -415,7 +415,7 @@ h1::before {
   color: var(--white);
 }
 
-/* Allow long city and country names to wrap under the pin. */
+/* Keep wrapping location text inside the narrowest part of the diagonal panel. */
 .conditions h2 {
   display: flex;
   align-items: flex-start;
@@ -424,7 +424,11 @@ h1::before {
   font-size: clamp(1.05rem, 2vw, 1.75rem);
   line-height: 1.5;
   overflow-wrap: anywhere;
+  max-width: calc(70% - 12px);
 }
+
+/* Let the complete location label wrap inside the panel. */
+#location { min-width: 0; }
 
 /* Align the location pin with the first line of the city name. */
 .conditions h2 svg { flex: 0 0 auto; width: 24px; height: 24px; margin-block-start: 4px; }
@@ -643,6 +647,8 @@ footer a { color: var(--accent); text-underline-offset: 3px; }
     background: var(--hero-panel);
     padding: 12px;
   }
+  /* Use the full heading column once the diagonal is removed. */
+  .conditions h2 { max-width: none; }
   /* Put the temperature on the left beside the city and condition. */
   .temperature-line { grid-column: 2; grid-row: 1 / 3; margin: 0; gap: 4px; }
   /* Fit the mobile icon beside three-digit readings. */
