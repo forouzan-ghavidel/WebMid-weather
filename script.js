@@ -209,6 +209,25 @@ function clearResults() {
   resultsList.hidden = true;
 }
 
+// Close choices and their announcement when the query is edited or dismissed.
+function dismissResults() {
+  clearResults();
+  if (statusLine.dataset.kind === "results") showStatus("");
+}
+
+// Return keyboard focus to the query when Escape closes its result list.
+function dismissResultsWithEscape(event) {
+  if (event.key === "Escape" && !resultsList.hidden) {
+    dismissResults();
+    queryInput.focus();
+  }
+}
+
+// Close the submitted result list when a click leaves the search form.
+function dismissResultsOutside(event) {
+  if (!resultsList.hidden && !form.contains(event.target)) dismissResults();
+}
+
 // Create plain-text native buttons for geocoding choices or recent cities.
 function cityButton(city, label) {
   const button = document.createElement("button");
@@ -294,7 +313,8 @@ async function searchCities(event) {
   if (busy) return;
 
   clearResults();
-  const query = queryInput.value.trim();
+  const inputValue = queryInput.value;
+  const query = inputValue.trim();
   if (!query) {
     showStatus("نام شهر را وارد کنید.", "validation");
     return;
@@ -304,6 +324,10 @@ async function searchCities(event) {
   showStatus("در حال جست‌وجوی شهر…");
   try {
     const data = await requestJson(searchEndpoint, { name: query, count: "5", language: "fa" });
+    if (queryInput.value !== inputValue) {
+      showStatus("");
+      return;
+    }
     if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("Invalid geocoding response");
     if (data.results !== undefined && !Array.isArray(data.results)) throw new Error("Invalid city results");
 
@@ -322,7 +346,11 @@ async function searchCities(event) {
       showStatus("یکی از شهرهای زیر را انتخاب کنید.", "results");
     }
   } catch {
-    showStatus("جست‌وجوی شهر انجام نشد. دوباره تلاش کنید.", "error");
+    if (queryInput.value === inputValue) {
+      showStatus("جست‌وجوی شهر انجام نشد. دوباره تلاش کنید.", "error");
+    } else {
+      showStatus("");
+    }
   } finally {
     setBusy(false);
     renderRecents();
@@ -535,6 +563,9 @@ function changeUnit() {
 }
 
 form.addEventListener("submit", searchCities);
+queryInput.addEventListener("input", dismissResults);
+document.addEventListener("keydown", dismissResultsWithEscape);
+document.addEventListener("click", dismissResultsOutside);
 unitToggle.addEventListener("click", changeUnit);
 updateUnitToggle();
 renderRecents();
